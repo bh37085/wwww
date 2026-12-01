@@ -40,7 +40,7 @@ function getLatestChartRows_(spreadsheet, sheetName, limit) {
 
   const startRow = Math.max(1, lastRow - limit + 1);
   return sheet
-    .getRange(startRow, 1, lastRow - startRow + 1, 5)
+    .getRange(startRow, 1, lastRow - startRow + 1, 7)
     .getValues()
     .filter(function (row) {
       return row[1] !== "" && row[2] !== "";
@@ -50,7 +50,10 @@ function getLatestChartRows_(spreadsheet, sheetName, limit) {
         date: String(row[0] || ""),
         rank: Number(row[1]),
         title: String(row[2]),
-        artist: String(row[3] || "")
+        artist: String(row[3] || ""),
+        previousRank: row[4] === "" ? "" : Number(row[4]),
+        artworkUrl: String(row[5] || ""),
+        previewUrl: String(row[6] || "")
       };
     })
     .sort(function (a, b) {
@@ -58,11 +61,68 @@ function getLatestChartRows_(spreadsheet, sheetName, limit) {
     });
 }
 
+function getPreviousRanks_(spreadsheet, sheetName, limit) {
+  const sheet = spreadsheet.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() === 0) return {};
+
+  const lastRow = sheet.getLastRow();
+  const rowCount = Math.min(lastRow, limit);
+  const rows = sheet
+    .getRange(lastRow - rowCount + 1, 1, rowCount, 4)
+    .getValues();
+  const ranks = {};
+
+  rows.forEach(function (row) {
+    if (row[1] !== "" && row[2] !== "") {
+      ranks[getChartTrackKey_(row[2], row[3])] = Number(row[1]);
+    }
+  });
+  return ranks;
+}
+
+function getChartTrackKey_(title, artist) {
+  return String(title || "").trim().toLocaleLowerCase() +
+    "\u0000" +
+    String(artist || "").trim().toLocaleLowerCase();
+}
+
 function updateCharts() {
   fetchAppleMusicKrChart();
   fetchBugsChart100();
   fetchSpotifyTop50KrChart();
   return getLatestCharts();
+}
+
+function requestSubscriptionNotice(email) {
+  const normalizedEmail = String(email || "").trim().toLowerCase();
+  if (
+    normalizedEmail.length > 254 ||
+    !/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(normalizedEmail)
+  ) {
+    throw new Error("올바른 이메일 주소를 입력해 주세요.");
+  }
+
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = spreadsheet.getSheetByName("구독 알림");
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet("구독 알림");
+    sheet.getRange(1, 1, 1, 2).setValues([["신청일시", "이메일"]]);
+    sheet.setFrozenRows(1);
+  }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const emails = sheet.getRange(2, 2, lastRow - 1, 1).getValues();
+    const alreadyRegistered = emails.some(function (row) {
+      return String(row[0] || "").trim().toLowerCase() === normalizedEmail;
+    });
+    if (alreadyRegistered) {
+      return { alreadyRegistered: true };
+    }
+  }
+
+  sheet.appendRow([new Date(), normalizedEmail]);
+  return { alreadyRegistered: false };
 }
 
 function fetchAppleMusicKrChart() {
@@ -83,14 +143,19 @@ function fetchAppleMusicKrChart() {
   }
 
   const today = Utilities.formatDate(new Date(), "Asia/Seoul", "MM/dd");
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const previousRanks = getPreviousRanks_(spreadsheet, "애플", 25);
 
-  // 시트 컬럼 구조: [수집 날짜, 순위, 곡명, 아티스트, 이전 순위]
+  // 시트 컬럼 구조: [수집 날짜, 순위, 곡명, 아티스트, 이전 순위, 커버, 미리듣기]
   const rows = songs.map(function (song, index) {
     const rank = index + 1;
     const title = song.name || "";
     const artist = song.artistName || "";
-    const prevRank = ""; // 추후 이전 날짜 시트 데이터와 비교해 채움
-    return [today, rank, title, artist, prevRank];
+    const prevRank = previousRanks[getChartTrackKey_(title, artist)] || "";
+    const artworkUrl = song.artwork && song.artwork.url
+      ? String(song.artwork.url).replace("{w}", "300").replace("{h}", "300")
+      : "";
+    return [today, rank, title, artist, prevRank, artworkUrl, ""];
   });
 
   saveChartRows(rows, "애플");
@@ -122,6 +187,9 @@ function fetchBugsChart100() {
     const artistBlockMatch = trackRow.match(
       /<p class="artist"[^>]*>([\s\S]*?)<\/p>/i
     );
+    const artworkMatch = trackRow.match(
+      /<img\b[^>]*\bsrc=["']([^"']+)["']/i
+    );
 
     if (!rankMatch || !titleMatch || !artistBlockMatch) {
       throw new Error("벅스 차트 곡 정보를 읽지 못했습니다.");
@@ -142,7 +210,10 @@ function fetchBugsChart100() {
       throw new Error("벅스 차트 곡명 또는 아티스트가 비어 있습니다.");
     }
 
-    return [Number(rankMatch[1]), title, artist];
+    const artworkUrl = artworkMatch
+      ? decodeBugsChartText_(artworkMatch[1])
+      : "";
+    return [Number(rankMatch[1]), title, artist, artworkUrl];
   });
 
   if (rows.length !== 100) {
@@ -152,8 +223,11 @@ function fetchBugsChart100() {
   }
 
   const today = Utilities.formatDate(new Date(), "Asia/Seoul", "MM/dd");
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const previousRanks = getPreviousRanks_(spreadsheet, "벅스", 100);
   const chartRows = rows.map(function (row) {
-    return [today, row[0], row[1], row[2], ""];
+    const prevRank = previousRanks[getChartTrackKey_(row[1], row[2])] || "";
+    return [today, row[0], row[1], row[2], prevRank, row[3], ""];
   });
 
   saveChartRows(chartRows, "벅스");
@@ -199,6 +273,11 @@ function fetchSpotifyTop50KrChart() {
   }
 
   const today = Utilities.formatDate(new Date(), "Asia/Seoul", "MM/dd");
+  const previousRanks = getPreviousRanks_(
+    SpreadsheetApp.getActiveSpreadsheet(),
+    "스포티파이",
+    50
+  );
   const rows = tracks.map(function (track, index) {
     const title = track.title ? String(track.title).trim() : "";
     const artist = track.subtitle
@@ -211,7 +290,12 @@ function fetchSpotifyTop50KrChart() {
       );
     }
 
-    return [today, index + 1, title, artist, ""];
+    const prevRank = previousRanks[getChartTrackKey_(title, artist)] || "";
+    const previewUrl =
+      track.audioPreview && track.audioPreview.url
+        ? String(track.audioPreview.url)
+        : "";
+    return [today, index + 1, title, artist, prevRank, "", previewUrl];
   });
 
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
