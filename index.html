@@ -106,7 +106,8 @@
       .refresh-button { min-height: 38px; padding: 0 13px; font-size: 9px; }
       .refresh-button:disabled,
       .request-button:disabled { cursor: wait; opacity: 0.5; }
-      .page-intro { padding: 84px 0 58px; border-bottom: 1px solid var(--line); }
+      .page-intro { padding: 18px 0 58px; border-bottom: 1px solid var(--line); }
+      .hero-copy { min-width: 0; padding: 24px 0; }
       .eyebrow, .section-kicker {
         margin: 0;
         color: var(--muted);
@@ -119,7 +120,7 @@
         max-width: 900px;
         margin: 20px 0 17px;
         color: var(--ink);
-        font-size: clamp(48px, 8.5vw, 104px);
+        font-size: clamp(38px, 5.3vw, 72px);
         font-weight: 820;
         letter-spacing: -0.085em;
         line-height: 0.92;
@@ -155,6 +156,10 @@
         border-bottom: 1px solid var(--line);
         scroll-margin-top: 20px;
       }
+      .chart-section {
+        background: #f4f4f4;
+        border-bottom: 0;
+      }
       .section-heading {
         display: flex;
         align-items: flex-end;
@@ -183,32 +188,73 @@
         gap: 22px;
         margin-bottom: 24px;
       }
-      .platform-tabs { display: flex; align-items: center; gap: 7px; }
+      .platform-tabs {
+        display: grid;
+        width: min(100%, 456px);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
       .platform-tab {
-        min-height: 38px;
+        display: inline-flex;
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
         border: 1px solid var(--ink);
         border-radius: 0;
-        padding: 0 16px;
+        padding: 0 12px;
         color: var(--ink);
         background: var(--white);
         cursor: pointer;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.06em;
-        transition: color 140ms ease, background 140ms ease;
+        white-space: nowrap;
+        transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
       }
       .platform-tab[aria-pressed="true"] { color: var(--white); background: var(--ink); }
       .platform-tab:hover:not([aria-pressed="true"]) { background: var(--soft); }
+      .platform-logo-frame {
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 24px;
+        overflow: hidden;
+        align-items: center;
+        justify-content: center;
+      }
+      .platform-logo {
+        display: block;
+        width: 24px;
+        height: 24px;
+        flex: 0 0 auto;
+        object-fit: contain;
+        transition: filter 140ms ease;
+      }
+      .bugs-logo { width: 52px; height: 20px; filter: brightness(0); }
+      .bugs-logo-frame { width: 52px; height: 20px; flex-basis: 52px; }
+      .spotify-logo {
+        width: 148px;
+        height: auto;
+        max-width: none;
+        filter: brightness(0);
+        transform: translate(-33.4px, -17.1px);
+      }
+      .platform-tab[aria-pressed="true"] .bugs-logo,
+      .platform-tab[aria-pressed="true"] .spotify-logo { filter: brightness(0) invert(1); }
+      .platform-fallback[hidden] { display: none; }
       .chart-table-head, .track-row {
         display: grid;
-        grid-template-columns: 44px 68px minmax(0, 1fr) 100px 126px;
+        grid-template-columns: 44px 88px minmax(0, 1fr) 100px 126px;
         align-items: center;
         column-gap: 16px;
       }
       .chart-table-head {
         min-height: 36px;
-        border-top: 1px solid var(--ink);
-        border-bottom: 1px solid var(--line);
+        border-top: 1px solid #e0e0e0;
+        border-bottom: 1px solid #e0e0e0;
         color: var(--muted);
         font-size: 9px;
         font-weight: 750;
@@ -218,8 +264,8 @@
       .track-list { margin: 0; padding: 0; list-style: none; }
       .track-row {
         position: relative;
-        min-height: 92px;
-        border-bottom: 1px solid var(--line);
+        min-height: 112px;
+        border-bottom: 1px solid #e0e0e0;
         transition: background 120ms ease;
       }
       .track-row:hover { background: var(--soft); }
@@ -231,8 +277,8 @@
       }
       .album-cover {
         display: grid;
-        width: 58px;
-        height: 58px;
+        width: 80px;
+        height: 80px;
         overflow: hidden;
         place-items: center;
         color: #a1a1a1;
@@ -376,7 +422,8 @@
         .editorial-shell { width: calc(100% - 40px); }
         .site-header { gap: 15px; padding: 13px 0; }
         .subscribe-button { min-height: 38px; padding: 0 12px; }
-        .page-intro { padding: 64px 0 44px; }
+        .page-intro { padding: 30px 0 44px; }
+        .page-title { font-size: clamp(34px, 5.5vw, 44px); }
         .chart-section, .comparison-section, .about-section { padding: 45px 0 48px; }
         .chart-table-head, .track-row { grid-template-columns: 30px 52px minmax(0, 1fr) 58px 76px; column-gap: 9px; }
         .album-cover { width: 48px; height: 48px; }
@@ -388,19 +435,26 @@
         .preview-button:disabled { width: auto; overflow: hidden; padding: 0 3px; font-size: 8px; }
       }
       @media (max-width: 520px) {
+        body { min-width: 0; }
         .editorial-shell { width: calc(100% - 32px); }
         .site-header { gap: 12px; }
         .wordmark { font-size: 14px; }
         .subscribe-button { min-height: 35px; padding: 0 9px; font-size: 9px; }
-        .page-intro { padding: 54px 0 36px; }
-        .page-title { margin-top: 17px; font-size: clamp(43px, 13vw, 68px); }
+        .page-intro { padding: 20px 0 36px; }
+        .hero-copy { padding: 0; }
+        .page-title { margin-top: 17px; font-size: clamp(38px, 12vw, 64px); }
         .intro-description { font-size: 12px; }
         .intro-meta, .intro-actions { align-items: flex-start; flex-direction: column; }
         .intro-meta { gap: 12px; margin-top: 28px; }
         .intro-actions { width: 100%; gap: 6px; }
         .chart-controls { align-items: flex-start; flex-direction: column; gap: 13px; }
         .platform-tabs { width: 100%; gap: 5px; }
-        .platform-tab { flex: 1 1 0; min-height: 36px; padding: 0 6px; font-size: 9px; }
+        .platform-tab { min-height: 36px; gap: 5px; padding: 0 6px; font-size: 9px; }
+        .platform-logo-frame { width: 20px; height: 20px; flex-basis: 20px; }
+        .platform-logo { width: 20px; height: 20px; }
+        .bugs-logo { width: 44px; height: 17px; }
+        .bugs-logo-frame { width: 44px; height: 17px; flex-basis: 44px; }
+        .spotify-logo { width: 123.2px; transform: translate(-27.6px, -14.2px); }
         .chart-table-head, .track-row { grid-template-columns: 25px 42px minmax(0, 1fr) 46px 72px; column-gap: 6px; }
         .chart-table-head { font-size: 7px; letter-spacing: 0.06em; }
         .track-row { min-height: 78px; }
@@ -423,83 +477,116 @@
 
   </head>
   <body>
-    <main class="editorial-shell">
-      <header class="site-header">
-        <a class="wordmark" href="#home" aria-label="MONO CHARTS 홈">
-          <span>MONO</span><span>CHARTS</span>
-        </a>
-        <button class="subscribe-button" id="subscribe-open" type="button">구독하기</button>
-      </header>
+    <main>
+      <div class="editorial-shell">
+        <header class="site-header">
+          <a class="wordmark" href="#home" aria-label="MONO CHARTS 홈">
+            <span>MONO</span><span>CHARTS</span>
+          </a>
+          <button class="subscribe-button" id="subscribe-open" type="button">구독하기</button>
+        </header>
 
-      <section class="page-intro" id="home" aria-labelledby="page-title">
-        <p class="eyebrow">SEOUL / DAILY MUSIC INDEX</p>
-        <h1 class="page-title" id="page-title">TODAY'S<br /><span>MUSIC CHARTS</span></h1>
-        <p class="intro-description">
-          Apple Music, Bugs, Spotify의 오늘의 순위를 한 페이지에서 비교하고
-          공식 미리듣기가 제공되는 곡은 30초 샘플로 확인하세요.
-        </p>
-        <div class="intro-meta">
-          <p class="today-date" id="today-date"></p>
-          <div class="intro-actions">
-            <p class="chart-status" id="chart-status" role="status" aria-live="polite">
-              저장된 차트를 불러오는 중입니다.
+        <section class="page-intro" id="home" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">SEOUL / DAILY MUSIC INDEX</p>
+            <h1 class="page-title" id="page-title">TODAY'S<br /><span>MUSIC CHARTS</span></h1>
+            <p class="intro-description">
+              Apple Music, Bugs, Spotify의 오늘의 순위를 한 페이지에서 비교하고
+              공식 미리듣기가 제공되는 곡은 30초 샘플로 확인하세요.
             </p>
-            <button class="refresh-button" id="refresh-button" type="button">차트 업데이트</button>
           </div>
-        </div>
-      </section>
+          <div class="intro-meta">
+            <p class="today-date" id="today-date"></p>
+            <div class="intro-actions">
+              <p class="chart-status" id="chart-status" role="status" aria-live="polite">
+                저장된 차트를 불러오는 중입니다.
+              </p>
+              <button class="refresh-button" id="refresh-button" type="button">차트 업데이트</button>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <section class="chart-section" id="charts" aria-labelledby="charts-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">THE DAILY INDEX</p>
-            <h2 class="section-title" id="charts-title">Today's chart</h2>
+        <div class="editorial-shell">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">THE DAILY INDEX</p>
+              <h2 class="section-title" id="charts-title">Today's chart</h2>
+            </div>
+            <span class="entry-count" id="entry-count">— TRACKS</span>
           </div>
-          <span class="entry-count" id="entry-count">— TRACKS</span>
-        </div>
-        <div class="chart-controls">
-          <div class="platform-tabs" role="group" aria-label="차트 플랫폼 선택">
-            <button class="platform-tab" type="button" data-service="apple" aria-pressed="true">Apple Music</button>
-            <button class="platform-tab" type="button" data-service="bugs" aria-pressed="false">Bugs</button>
-            <button class="platform-tab" type="button" data-service="spotify" aria-pressed="false">Spotify</button>
+          <div class="chart-controls">
+            <div class="platform-tabs" role="group" aria-label="차트 플랫폼 선택">
+              <button class="platform-tab" type="button" data-service="apple" aria-label="Apple Music" aria-pressed="true">
+                <span class="platform-logo-frame">
+                  <img
+                    class="platform-logo"
+                    src="https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/d5/45/38/d5453893-7719-0067-ed45-1de44d0d8eb9/musicValkyrie-0-0-1x_U007epad-0-1-0-85-220.png/100x100bb.png"
+                    alt=""
+                  />
+                </span>
+                <span>Apple Music</span>
+              </button>
+              <button class="platform-tab" type="button" data-service="bugs" aria-label="Bugs" aria-pressed="false">
+                <img
+                  class="platform-logo bugs-logo"
+                  src="https://music.bugs.co.kr/svg/common/logo_bugs.svg"
+                  alt=""
+                />
+                <span class="platform-fallback" hidden>Bugs</span>
+              </button>
+              <button class="platform-tab" type="button" data-service="spotify" aria-label="Spotify" aria-pressed="false">
+                <span class="platform-logo-frame">
+                  <img
+                    class="platform-logo spotify-logo"
+                    src="https://developer-assets.spotifycdn.com/images/guidelines/design/logo.svg"
+                    alt=""
+                  />
+                </span>
+                <span>Spotify</span>
+              </button>
+            </div>
+            <span class="updated-label" id="updated-label">COLLECTED —</span>
           </div>
-          <span class="updated-label" id="updated-label">COLLECTED —</span>
+          <div class="chart-table-head" aria-hidden="true">
+            <span>RANK</span><span>COVER</span><span>TRACK / ARTIST</span><span>CHANGE</span><span>PREVIEW</span>
+          </div>
+          <ol class="track-list" id="track-list" aria-label="음원 순위"></ol>
         </div>
-        <div class="chart-table-head" aria-hidden="true">
-          <span>RANK</span><span>COVER</span><span>TRACK / ARTIST</span><span>CHANGE</span><span>PREVIEW</span>
-        </div>
-        <ol class="track-list" id="track-list" aria-label="음원 순위"></ol>
       </section>
 
-      <section class="comparison-section" id="compare" aria-labelledby="compare-title">
-        <div class="section-heading">
-          <div>
-            <p class="section-kicker">ONE SCENE, THREE SIGNALS</p>
-            <h2 class="section-title" id="compare-title">Chart comparison</h2>
+      <div class="editorial-shell">
+        <section class="comparison-section" id="compare" aria-labelledby="compare-title">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">ONE SCENE, THREE SIGNALS</p>
+              <h2 class="section-title" id="compare-title">Chart comparison</h2>
+            </div>
           </div>
-        </div>
-        <table class="comparison-table">
-          <thead>
-            <tr><th>PLATFORM</th><th>TRACKS</th><th>NO. 1 TRACK</th><th>COLLECTED</th></tr>
-          </thead>
-          <tbody id="comparison-body"></tbody>
-        </table>
-      </section>
+          <table class="comparison-table">
+            <thead>
+              <tr><th>PLATFORM</th><th>TRACKS</th><th>NO. 1 TRACK</th><th>COLLECTED</th></tr>
+            </thead>
+            <tbody id="comparison-body"></tbody>
+          </table>
+        </section>
 
-      <section class="about-section" id="about" aria-labelledby="about-title">
-        <p class="section-kicker">ABOUT MONO CHARTS</p>
-        <h2 class="section-title" id="about-title">A clearer view of what's playing.</h2>
-        <p class="about-copy">
-          MONO CHARTS는 Apple Music, Bugs, Spotify의 국내 차트를 모아 보여 주는
-          음악 에디토리얼입니다. 미리듣기는 각 곡에 실제로 제공되는 샘플 URL만 사용하며,
-          이용 가능한 샘플이 없는 경우 재생할 수 없도록 표시합니다.
-        </p>
-      </section>
+        <section class="about-section" id="about" aria-labelledby="about-title">
+          <p class="section-kicker">ABOUT MONO CHARTS</p>
+          <h2 class="section-title" id="about-title">A clearer view of what's playing.</h2>
+          <p class="about-copy">
+            MONO CHARTS는 Apple Music, Bugs, Spotify의 국내 차트를 모아 보여 주는
+            음악 에디토리얼입니다. 미리듣기는 각 곡에 실제로 제공되는 샘플 URL만 사용하며,
+            이용 가능한 샘플이 없는 경우 재생할 수 없도록 표시합니다.
+          </p>
+        </section>
 
-      <footer class="site-footer">
-        <span>MONO CHARTS · SEOUL</span>
-        <span>CHART DATA FROM APPLE MUSIC / BUGS / SPOTIFY</span>
-      </footer>
+        <footer class="site-footer">
+          <span>MONO CHARTS · SEOUL</span>
+          <span>CHART DATA FROM APPLE MUSIC / BUGS / SPOTIFY</span>
+        </footer>
+      </div>
     </main>
 
     <div class="subscription-overlay" id="subscription-overlay" hidden>
@@ -581,6 +668,7 @@
         return String(value || "")
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
+          .normalize("NFC")
           .toLocaleLowerCase()
           .replace(/[^a-z0-9가-힣]/g, "");
       }
@@ -596,53 +684,144 @@
         }
       }
 
+      function isValidArtworkUrl(value) {
+        if (!value) return false;
+        try {
+          const url = new URL(value);
+          return url.protocol === "https:" &&
+            ["mzstatic.com", "bugsm.co.kr", "spotifycdn.com", "scdn.co"].some(function (domain) {
+              return url.hostname === domain || url.hostname.endsWith("." + domain);
+            });
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function isExactCatalogMatch(result, entry) {
+        const titleMatches =
+          normalizeTrackText(result.trackName) === normalizeTrackText(entry.title);
+        const artistMatches =
+          normalizeTrackText(result.artistName) === normalizeTrackText(entry.artist);
+        const expectedIsrc = String(entry.isrc || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const resultIsrc = String(result.isrc || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        const isrcMatches = !expectedIsrc || resultIsrc === expectedIsrc;
+        const expectedAlbum = String(entry.albumName || "");
+        const albumMatches = !expectedAlbum ||
+          normalizeTrackText(result.collectionName) === normalizeTrackText(expectedAlbum);
+        const expectedVersion = String(entry.trackVersion || "");
+        const resultVersion = String(result.trackCensoredName || result.trackName || "");
+        const versionMatches = !expectedVersion ||
+          normalizeTrackText(resultVersion) === normalizeTrackText(expectedVersion);
+
+        return titleMatches && artistMatches && isrcMatches && albumMatches && versionMatches;
+      }
+
       function getCatalogMetadata(entry) {
-        const cacheKey = normalizeTrackText(entry.title) + "|" + normalizeTrackText(entry.artist);
+        const cacheKey = [
+          normalizeTrackText(entry.title),
+          normalizeTrackText(entry.artist),
+          String(entry.appleTrackId || ""),
+          String(entry.spotifyTrackId || ""),
+          String(entry.isrc || ""),
+          String(entry.albumName || ""),
+          String(entry.trackVersion || ""),
+        ].join("|");
         if (metadataCache.has(cacheKey)) return metadataCache.get(cacheKey);
 
         const metadataPromise = (async function () {
           const term = encodeURIComponent(entry.title + " " + entry.artist);
           const urls = [
-            "https://itunes.apple.com/search?entity=song&limit=10&term=" + term,
             "https://itunes.apple.com/search?country=kr&entity=song&limit=10&term=" + term,
           ];
           const normalizedTitle = normalizeTrackText(entry.title);
-          const normalizedArtist = normalizeTrackText(entry.artist);
+          const appleTrackId = String(entry.appleTrackId || "");
+          const spotifyTrackId = String(entry.spotifyTrackId || "");
+          let lookupArtworkUrl = "";
+          let catalogSearchError = null;
+          let spotifyLookupError = null;
+
+          if (/^\d+$/.test(appleTrackId)) {
+            const response = await fetch(
+              "https://itunes.apple.com/lookup?id=" +
+                encodeURIComponent(appleTrackId) +
+                "&country=kr"
+            );
+            if (!response.ok) throw new Error("Apple Music 미리듣기 정보를 조회하지 못했습니다.");
+            const data = await response.json();
+            const result = (data.results || []).find(function (item) {
+              return String(item.trackId) === appleTrackId;
+            });
+            if (!result) {
+              console.warn("Apple chart track ID was not found in the KR catalog:", appleTrackId);
+              return { previewUrl: "", artworkUrl: "" };
+            }
+            lookupArtworkUrl = isValidArtworkUrl(result.artworkUrl100)
+              ? result.artworkUrl100
+              : "";
+            if (!isExactCatalogMatch(result, entry)) {
+              console.warn("Apple catalog metadata did not match the chart track:", {
+                trackId: appleTrackId,
+                chartTitle: entry.title,
+                chartArtist: entry.artist,
+                catalogTitle: result.trackName,
+                catalogArtist: result.artistName,
+              });
+              return { previewUrl: "", artworkUrl: lookupArtworkUrl };
+            }
+            return {
+              previewUrl: isValidPreviewUrl(result.previewUrl) ? result.previewUrl : "",
+              artworkUrl: lookupArtworkUrl,
+            };
+          }
 
           for (let i = 0; i < urls.length; i += 1) {
-            const response = await fetch(urls[i]);
-            if (!response.ok) throw new Error("미리듣기 정보를 조회하지 못했습니다.");
-            const data = await response.json();
-            const matches = (data.results || [])
-              .filter(function (result) { return result.trackName; })
-              .map(function (result, index) {
-                const resultTitle = normalizeTrackText(result.trackName);
-                const resultArtist = normalizeTrackText(result.artistName);
-                const titleMatches = resultTitle === normalizedTitle ||
-                  resultTitle.indexOf(normalizedTitle) !== -1 ||
-                  normalizedTitle.indexOf(resultTitle) !== -1;
-                const artistMatches = resultArtist === normalizedArtist ||
-                  resultArtist.indexOf(normalizedArtist) !== -1 ||
-                  normalizedArtist.indexOf(resultArtist) !== -1;
-                return {
-                  result: result,
-                  titleMatches: titleMatches,
-                  score: (titleMatches ? (resultTitle === normalizedTitle ? 4 : 2) : 0) +
-                    (artistMatches ? (resultArtist === normalizedArtist ? 3 : 1) : 0),
-                  index: index,
-                };
-              })
-              .filter(function (match) { return match.titleMatches && match.score >= 2; })
-              .sort(function (a, b) { return b.score - a.score || a.index - b.index; });
+            try {
+              const response = await fetch(urls[i]);
+              if (!response.ok) throw new Error("미리듣기 정보를 조회하지 못했습니다.");
+              const data = await response.json();
+              catalogSearchError = null;
+              const matches = (data.results || [])
+                .filter(function (result) {
+                  return result.trackName && isExactCatalogMatch(result, entry);
+                });
 
-            if (matches.length) {
-              const result = matches[0].result;
-              return {
-                previewUrl: isValidPreviewUrl(result.previewUrl) ? result.previewUrl : "",
-                artworkUrl: result.artworkUrl100 || "",
-              };
+              const matchingTrackIds = Array.from(new Set(matches.map(function (match) {
+                return String(match.trackId || "");
+              }).filter(Boolean)));
+              if (matches.length && matchingTrackIds.length === 1) {
+                const result = matches[0];
+                return {
+                  previewUrl: isValidPreviewUrl(result.previewUrl) ? result.previewUrl : "",
+                  artworkUrl: lookupArtworkUrl ||
+                    (isValidArtworkUrl(result.artworkUrl100) ? result.artworkUrl100 : ""),
+                };
+              }
+            } catch (error) {
+              catalogSearchError = error;
             }
           }
+          if (lookupArtworkUrl) return { previewUrl: "", artworkUrl: lookupArtworkUrl };
+          if (/^[A-Za-z0-9]{22}$/.test(spotifyTrackId)) {
+            try {
+              const spotifyUrl = "https://open.spotify.com/track/" + spotifyTrackId;
+              const response = await fetch(
+                "https://open.spotify.com/oembed?url=" + encodeURIComponent(spotifyUrl)
+              );
+              if (!response.ok) throw new Error("Spotify 앨범 커버를 조회하지 못했습니다.");
+              const data = await response.json();
+              if (
+                data.provider_name === "Spotify" &&
+                normalizeTrackText(data.title) === normalizedTitle &&
+                isValidArtworkUrl(data.thumbnail_url)
+              ) {
+                return { previewUrl: "", artworkUrl: data.thumbnail_url };
+              }
+            } catch (error) {
+              spotifyLookupError = error;
+            }
+          }
+          if (spotifyLookupError) throw spotifyLookupError;
+          if (catalogSearchError) throw catalogSearchError;
           return null;
         })();
 
@@ -651,8 +830,13 @@
         return metadataPromise;
       }
 
-      function setCover(image, fallback, url) {
+      function setCover(image, fallback, url, entry) {
         if (!url) return;
+        if (!isValidArtworkUrl(url)) {
+          image.hidden = true;
+          fallback.hidden = false;
+          return;
+        }
         image.onload = function () {
           image.hidden = false;
           fallback.hidden = true;
@@ -660,7 +844,24 @@
         image.onerror = function () {
           image.hidden = true;
           fallback.hidden = false;
+          if (!entry || image.dataset.metadataFallbackAttempted) return;
+          image.dataset.metadataFallbackAttempted = "true";
+          getCatalogMetadata(entry).then(function (metadata) {
+            if (
+              !image.isConnected ||
+              !metadata ||
+              !metadata.artworkUrl ||
+              metadata.artworkUrl === url
+            ) return;
+            entry.artworkUrl = metadata.artworkUrl;
+            setCover(image, fallback, metadata.artworkUrl);
+          }).catch(function (error) {
+            if (image.isConnected) {
+              setStatus("앨범 커버를 불러오지 못했습니다: " + error.message, true);
+            }
+          });
         };
+        image.hidden = false;
         image.src = url;
       }
 
@@ -673,31 +874,22 @@
         button.setAttribute("aria-label", label + ": " + (button.dataset.trackTitle || "음원"));
       }
 
-      function findSpotifyPreview(entry) {
-        const title = normalizeTrackText(entry.title);
-        const artist = normalizeTrackText(entry.artist);
-        const match = chartData.spotify.find(function (candidate) {
-          const candidateTitle = normalizeTrackText(candidate.title);
-          const candidateArtist = normalizeTrackText(candidate.artist);
-          const sameArtist = candidateArtist === artist ||
-            candidateArtist.indexOf(artist) !== -1 ||
-            artist.indexOf(candidateArtist) !== -1;
-          return title === candidateTitle && sameArtist && isValidPreviewUrl(candidate.previewUrl);
-        });
-        return match ? match.previewUrl : "";
+      function canUseCatalogPreview(entry, service) {
+        if (service === "apple") return /^\d+$/.test(String(entry.appleTrackId || ""));
+        return service === "bugs";
       }
 
       async function prepareTrack(item, entry) {
         const image = item._coverImage;
         const fallback = item._coverFallback;
         const button = item.querySelector(".preview-button");
-        if (!isValidPreviewUrl(entry.previewUrl)) {
-          entry.previewUrl = findSpotifyPreview(entry);
-        }
+        const service = button.dataset.service;
         const directPreviewAvailable = isValidPreviewUrl(entry.previewUrl);
-        if (entry.artworkUrl) setCover(image, fallback, entry.artworkUrl);
+        if (isValidArtworkUrl(entry.artworkUrl)) {
+          setCover(image, fallback, entry.artworkUrl, entry);
+        }
 
-        if (directPreviewAvailable && entry.artworkUrl) {
+        if (directPreviewAvailable && isValidArtworkUrl(entry.artworkUrl)) {
           button.disabled = false;
           button.dataset.ready = "true";
           return;
@@ -710,9 +902,14 @@
           const metadata = await getCatalogMetadata(entry);
           if (!entry.artworkUrl && metadata && metadata.artworkUrl) {
             entry.artworkUrl = metadata.artworkUrl;
-            setCover(image, fallback, metadata.artworkUrl);
+            setCover(image, fallback, metadata.artworkUrl, entry);
           }
-          if (!directPreviewAvailable && metadata && metadata.previewUrl) {
+          if (
+            !directPreviewAvailable &&
+            metadata &&
+            metadata.previewUrl &&
+            canUseCatalogPreview(entry, service)
+          ) {
             entry.previewUrl = metadata.previewUrl;
           }
           if (isValidPreviewUrl(entry.previewUrl)) {
@@ -755,7 +952,7 @@
         image.hidden = true;
         const fallback = document.createElement("span");
         fallback.className = "cover-fallback";
-        fallback.textContent = "COVER";
+        fallback.textContent = "NO COVER";
         cover.appendChild(image);
         cover.appendChild(fallback);
 
@@ -859,7 +1056,9 @@
           const item = createTrackRow(entry, selectedService, index);
           item.dataset.index = String(index);
           trackList.appendChild(item);
-          if (entry.artworkUrl) setCover(item._coverImage, item._coverFallback, entry.artworkUrl);
+          if (entry.artworkUrl) {
+            setCover(item._coverImage, item._coverFallback, entry.artworkUrl, entry);
+          }
           if (trackObserver) trackObserver.observe(item);
           else prepareTrack(item, entry);
         });
@@ -899,7 +1098,11 @@
 
       function renderCharts(charts) {
         chartData = {
-          apple: Array.isArray(charts.apple) ? charts.apple : [],
+          apple: Array.isArray(charts.apple)
+            ? charts.apple.map(function (entry) {
+                return Object.assign({}, entry, { previewUrl: "" });
+              })
+            : [],
           bugs: Array.isArray(charts.bugs) ? charts.bugs : [],
           spotify: Array.isArray(charts.spotify) ? charts.spotify : [],
         };
@@ -909,7 +1112,13 @@
 
       function showServerError(error) {
         setBusy(false);
-        setStatus("차트를 불러오지 못했습니다: " + (error && error.message ? error.message : error), true);
+        const message = error && error.message ? error.message : String(error || "");
+        if (message === "이 페이지를 Apps Script 웹 앱으로 열어 주세요.") {
+          setStatus(message, true);
+          return;
+        }
+        console.error("차트 요청 실패. Apps Script 실행 로그를 확인하세요.", error);
+        setStatus("차트 데이터를 불러오지 못했습니다.", true);
       }
 
       function loadSavedCharts() {
@@ -937,6 +1146,19 @@
           .withSuccessHandler(function (charts) {
             renderCharts(charts);
             setBusy(false);
+            const failedServices = Array.isArray(charts.updateErrors)
+              ? charts.updateErrors
+              : [];
+            if (failedServices.length) {
+              console.error("차트 업데이트 실패 플랫폼:", failedServices);
+              setStatus(
+                failedServices.indexOf("bugs") !== -1
+                  ? "벅스 차트 데이터를 불러오지 못했습니다."
+                  : "일부 플랫폼 차트 데이터를 불러오지 못했습니다.",
+                true
+              );
+              return;
+            }
             setStatus("세 플랫폼의 차트를 업데이트했습니다.", false);
           })
           .withFailureHandler(showServerError)
@@ -978,8 +1200,9 @@
         activeTrack.startedAt = Date.now();
         activeTrack.button.textContent = "Ⅱ";
         activeTrack.button.setAttribute("aria-pressed", "true");
-        activeTrack.button.setAttribute("aria-label", "일시정지: " + activeTrack.entry.title);
-        setStatus(activeTrack.entry.title + " 미리듣기 중 · 최대 30초", false);
+        const trackLabel = activeTrack.entry.title + " - " + activeTrack.entry.artist;
+        activeTrack.button.setAttribute("aria-label", "일시정지: " + trackLabel);
+        setStatus(trackLabel + " 미리듣기 중 · 최대 30초", false);
         playbackTimer = setTimeout(function () {
           stopPlayback();
           setStatus("30초 미리듣기가 끝났습니다.", false);
@@ -1006,8 +1229,8 @@
             audio.pause();
             button.textContent = "▶";
             button.removeAttribute("aria-pressed");
-            button.setAttribute("aria-label", "재생: " + entry.title);
-            setStatus(entry.title + " 미리듣기를 일시정지했습니다.", false);
+            button.setAttribute("aria-label", "재생: " + entry.title + " - " + entry.artist);
+            setStatus(entry.title + " - " + entry.artist + " 미리듣기를 일시정지했습니다.", false);
           }
           return;
         }
@@ -1018,18 +1241,21 @@
         pendingPlayButton = button;
         button.disabled = true;
         button.textContent = "…";
-        setStatus(entry.title + " 미리듣기를 준비하고 있습니다.", false);
+        setStatus(entry.title + " - " + entry.artist + " 미리듣기를 준비하고 있습니다.", false);
         try {
           if (!isValidPreviewUrl(entry.previewUrl)) {
-            entry.previewUrl = findSpotifyPreview(entry);
-            if (!isValidPreviewUrl(entry.previewUrl)) {
-              const metadata = await getCatalogMetadata(entry);
-              if (metadata && metadata.artworkUrl && !entry.artworkUrl) {
-                entry.artworkUrl = metadata.artworkUrl;
-                const row = button.closest(".track-row");
-                if (row) setCover(row._coverImage, row._coverFallback, metadata.artworkUrl);
-              }
-              if (metadata && metadata.previewUrl) entry.previewUrl = metadata.previewUrl;
+            const metadata = await getCatalogMetadata(entry);
+            if (metadata && metadata.artworkUrl && !entry.artworkUrl) {
+              entry.artworkUrl = metadata.artworkUrl;
+              const row = button.closest(".track-row");
+              if (row) setCover(row._coverImage, row._coverFallback, metadata.artworkUrl, entry);
+            }
+            if (
+              metadata &&
+              metadata.previewUrl &&
+              canUseCatalogPreview(entry, button.dataset.service)
+            ) {
+              entry.previewUrl = metadata.previewUrl;
             }
           }
           if (requestId !== playbackRequestId) return;
@@ -1056,7 +1282,8 @@
           if (requestId !== playbackRequestId) return;
           pendingPlayButton = null;
           stopPlayback();
-          setStatus("미리듣기를 재생하지 못했습니다: " + (error && error.message ? error.message : error), true);
+          console.error("미리듣기 재생 실패:", error);
+          setStatus(entry.title + " - " + entry.artist + " 미리듣기를 재생하지 못했습니다.", true);
         }
       }
 
@@ -1079,6 +1306,14 @@
           if (selectedService === tab.dataset.service) return;
           selectedService = tab.dataset.service;
           renderList();
+        });
+      });
+      document.querySelectorAll(".platform-logo").forEach(function (logo) {
+        logo.addEventListener("error", function (event) {
+          const image = event.currentTarget;
+          image.hidden = true;
+          const fallback = image.closest(".platform-tab").querySelector(".platform-fallback");
+          if (fallback) fallback.hidden = false;
         });
       });
 

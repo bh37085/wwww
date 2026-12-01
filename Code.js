@@ -40,7 +40,7 @@ function getLatestChartRows_(spreadsheet, sheetName, limit) {
 
   const startRow = Math.max(1, lastRow - limit + 1);
   return sheet
-    .getRange(startRow, 1, lastRow - startRow + 1, 7)
+    .getRange(startRow, 1, lastRow - startRow + 1, 9)
     .getValues()
     .filter(function (row) {
       return row[1] !== "" && row[2] !== "";
@@ -53,7 +53,9 @@ function getLatestChartRows_(spreadsheet, sheetName, limit) {
         artist: String(row[3] || ""),
         previousRank: row[4] === "" ? "" : Number(row[4]),
         artworkUrl: String(row[5] || ""),
-        previewUrl: String(row[6] || "")
+        previewUrl: String(row[6] || ""),
+        appleTrackId: String(row[7] || ""),
+        spotifyTrackId: String(row[8] || "")
       };
     })
     .sort(function (a, b) {
@@ -87,10 +89,24 @@ function getChartTrackKey_(title, artist) {
 }
 
 function updateCharts() {
-  fetchAppleMusicKrChart();
-  fetchBugsChart100();
-  fetchSpotifyTop50KrChart();
-  return getLatestCharts();
+  const updateErrors = [];
+  runChartUpdate_("apple", fetchAppleMusicKrChart, updateErrors);
+  runChartUpdate_("bugs", fetchBugsChart100, updateErrors);
+  runChartUpdate_("spotify", fetchSpotifyTop50KrChart, updateErrors);
+
+  const charts = getLatestCharts();
+  charts.updateErrors = updateErrors;
+  return charts;
+}
+
+function runChartUpdate_(service, updateFunction, updateErrors) {
+  try {
+    updateFunction();
+  } catch (error) {
+    const details = error && error.stack ? error.stack : String(error);
+    Logger.log(service + " 차트 업데이트 실패: " + details);
+    updateErrors.push(service);
+  }
 }
 
 function requestSubscriptionNotice(email) {
@@ -146,16 +162,18 @@ function fetchAppleMusicKrChart() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   const previousRanks = getPreviousRanks_(spreadsheet, "애플", 25);
 
-  // 시트 컬럼 구조: [수집 날짜, 순위, 곡명, 아티스트, 이전 순위, 커버, 미리듣기]
+  // 시트 컬럼 구조: [수집 날짜, 순위, 곡명, 아티스트, 이전 순위, 커버, 미리듣기, Apple 곡 ID, Spotify 곡 ID]
   const rows = songs.map(function (song, index) {
     const rank = index + 1;
     const title = song.name || "";
     const artist = song.artistName || "";
     const prevRank = previousRanks[getChartTrackKey_(title, artist)] || "";
-    const artworkUrl = song.artwork && song.artwork.url
+    const artworkUrl = song.artworkUrl100
+      ? String(song.artworkUrl100).replace(/\/\d+x\d+bb\./, "/300x300bb.")
+      : song.artwork && song.artwork.url
       ? String(song.artwork.url).replace("{w}", "300").replace("{h}", "300")
       : "";
-    return [today, rank, title, artist, prevRank, artworkUrl, ""];
+    return [today, rank, title, artist, prevRank, artworkUrl, "", String(song.id || "")];
   });
 
   saveChartRows(rows, "애플");
@@ -211,7 +229,10 @@ function fetchBugsChart100() {
     }
 
     const artworkUrl = artworkMatch
-      ? decodeBugsChartText_(artworkMatch[1])
+      ? decodeBugsChartText_(artworkMatch[1]).replace(
+          "/album/images/50/",
+          "/album/images/500/"
+        )
       : "";
     return [Number(rankMatch[1]), title, artist, artworkUrl];
   });
@@ -295,7 +316,11 @@ function fetchSpotifyTop50KrChart() {
       track.audioPreview && track.audioPreview.url
         ? String(track.audioPreview.url)
         : "";
-    return [today, index + 1, title, artist, prevRank, "", previewUrl];
+    const spotifyTrackIdMatch = String(track.uri || "").match(
+      /^spotify:track:([A-Za-z0-9]{22})$/
+    );
+    const spotifyTrackId = spotifyTrackIdMatch ? spotifyTrackIdMatch[1] : "";
+    return [today, index + 1, title, artist, prevRank, "", previewUrl, "", spotifyTrackId];
   });
 
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
